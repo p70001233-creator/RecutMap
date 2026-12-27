@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
+<title>RecutMap · Review notes</title>
+<style>:root{
+  --paper:#f6f6f2;--ink:#191e27;--muted:#636974;--line:#e3e4de;--blue:#3057d9;--pale:#edf2ff;
+  --salmon:#e96240;--teal:#147456;--mono:Consolas,"Liberation Mono",monospace;
+  color:var(--ink);background:var(--paper);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,h3,p{margin:0}
+.symbols{position:absolute}
+.icon{width:17px;height:17px;stroke-width:1.8;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+nav,.row,.brand,.hero,.buttons,button,.legend,.legend span,.sectionTitle,.editRow,.filters,.mapFoot,footer,.dialogHeading,.inline,.pair,.badge,.stamp,.labels div{display:flex;align-items:center;gap:9px}
+.wrap{width:92%;max-width:1160px;margin-inline:auto}
+.grow{flex:1}
+button,textarea,select,input{font:inherit;color:inherit}
+button,textarea,input,select{background:#fff;border:1px solid #d7d9d5;border-radius:8px;padding:9px 13px}
+button{cursor:pointer;white-space:nowrap;justify-content:center;font-size:14px;font-weight:600;transition:background .15s}
+button:hover{background:#f3f5f8;border-color:#bdc3cf}
+button:disabled{cursor:default;opacity:.48}
+button.primary{background:var(--ink);border-color:var(--ink);color:white}
+button.primary:hover{background:#30384b}
+button.link,.compact,.blue,.filters button,.danger{border:none;background:transparent;padding:6px 8px}
+.link:hover,.compact:hover{background:#ebede8}
+button.blue{color:var(--blue);font-size:13px;gap:5px}
+button.blue:hover{background:var(--pale)}
+button.danger{color:#a5341f}
+button.danger:hover{background:#fff0ec}
+button.compact{height:30px;width:30px;color:var(--muted);padding:5px;flex:none}
+:focus-visible{outline:3px solid #718deb;outline-offset:2px}
+header{border-bottom:1px solid var(--line);background:white}
+nav{height:66px;gap:20px}
+nav button{font-size:13px}
+.brand{font-size:22px;font-weight:750;letter-spacing:-1px}
+.hero,footer,.dialogHeading,.pages{justify-content:space-between}
+.hero{margin:31px 0 23px;flex-wrap:wrap;gap:18px}
+.project{min-width:0;max-width:100%}
+h1{font-size:clamp(29px,3vw,37px);letter-spacing:-1.7px;line-height:1.22;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+h2{font-size:18px;letter-spacing:-.5px;line-height:1.3}
+h3{font-size:16px;letter-spacing:-.3px}
+p,.caption,footer,.mapFoot,#progress{color:var(--muted)}
+.hero p{margin-top:6px}
+.sample,#diff,.count,.status{font-size:12px;line-height:1.4;padding:3px 8px;font-weight:600;border-radius:5px}
+.sample{color:#525967;background:#e7e9e4}
+#diff,.count{color:#525967;background:#f1f2f4;font-variant-numeric:tabular-nums}
+#diff{font-family:var(--mono);font-size:13px}
+.count{border-radius:12px;font-size:12px;padding:2px 7px}
+.panel{background:white;border:1px solid #dedfd9;box-shadow:0 2px 3px #1b1c2703;border-radius:14px;min-width:0}
+.mapBox{padding:21px 24px 15px}
+.legend{gap:18px;font-size:13px;color:#505664}
+.legend span{gap:7px}
+.legend i{width:12px;height:12px;display:inline-block;border-radius:3px;background:#4567ec}
+.legend .removed{background:repeating-linear-gradient(135deg,#ffb5a3 0 3px,#e96142 3px 5px)}
+.legend .added{background:#46bc92}
+.diagram{display:grid;grid-template-columns:106px minmax(0,1fr);align-items:end;margin-top:16px}
+.labels{display:flex;flex-direction:column;justify-content:space-between;height:122px;position:relative;bottom:2px}
+.labels div{flex-direction:column;align-items:flex-start;gap:1px;font-size:13px}
+.labels span,.stamp,.time,.tick,.duration,.shift{font:13px/1.4 var(--mono);font-variant-numeric:tabular-nums}
+.labels span{color:var(--muted)}
+.plot{height:147px;position:relative;isolation:isolate}
+.plot svg{display:block;width:100%;height:120px;overflow:visible;position:absolute;bottom:0}
+.tick{position:absolute;top:0;transform:translateX(-50%);font-size:11px;color:#737987}
+.tick.first{transform:none}
+.tick.last{transform:translateX(-100%)}
+.plot .segment{position:absolute;display:grid;place-items:center;background:none;top:27px;height:36px;color:white;border:none;padding:0;overflow:hidden;border-radius:5px;z-index:2}
+.plot .segment.lower{top:111px}
+.segment>span{font:600 12px var(--mono)}
+.segment:hover,.segment:focus-visible{box-shadow:0 0 0 2px #111b2f inset;background:#101b3420}
+.mapFoot{font-size:12px;margin-top:17px;color:#5b6270}
+#inspect{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.workspace{display:grid;grid-template-columns:minmax(288px,31fr) minmax(0,69fr);gap:19px;margin-top:19px;align-items:start}
+aside{display:grid;gap:18px;min-width:0}
+.sectionTitle{padding:15px 18px 15px 22px;border-bottom:1px solid var(--line)}
+.editRow{padding:15px 16px 15px 21px;gap:12px}
+.editRow+.editRow{border-top:1px solid #eeefe9}
+.badge{background:#ffede7;color:#ce4e2e;width:33px;height:33px;justify-content:center;border-radius:9px;flex:none}
+.badge.insert{background:#e0f6ed;color:#087952}
+.editText{min-width:0;flex:1}
+.editText b{font-size:14px;font-weight:600}
+.time{color:var(--muted);overflow-wrap:anywhere;margin-top:2px;font-size:12px}
+.shift{font-weight:600;color:#c54828}
+.shift.insert{color:var(--teal)}
+.caption{font-size:13px;border-top:1px solid var(--line);padding:15px 22px}
+.attach{padding:20px 22px}
+.attach p{font-size:13px;margin:7px 0 14px;overflow-wrap:anywhere}
+.attach button:not(.compact){font-size:13px;width:100%}
+video{max-height:300px;width:100%;background:#18191b;border-radius:8px;margin:0 0 10px}
+.reviews .sectionTitle{border:0;padding-bottom:8px}
+.filters{padding:0 20px 12px;gap:3px;flex-wrap:wrap}
+.filters button{font-size:13px;color:var(--muted);font-weight:500;gap:4px}
+.filters button:hover{background:#f6f7fa}
+.filters button[aria-pressed=true]{background:var(--pale);color:#284abe;font-weight:600}
+#progress{font-size:12px}
+.line{display:grid;grid-template-columns:20px minmax(110px,1.9fr) minmax(90px,.86fr) minmax(99px,.9fr) 28px;align-items:center;gap:10px;padding:13px 16px 13px 22px;font-size:14px;border-top:1px solid #ecede9}
+.headings{background:#fafaf8;padding-block:10px;color:#6a717c;font-size:12px;font-weight:600}
+.line input,.inline input{width:16px;height:16px;margin:0;cursor:pointer;accent-color:var(--blue)}
+.feedback{overflow-wrap:anywhere;white-space:pre-wrap}
+.complete .feedback{text-decoration:line-through;color:#777e88}
+.stamp{font-size:12.5px;flex-wrap:wrap;gap:4px;color:#606675;overflow-wrap:anywhere;min-width:0}
+.stamp.new,.stamp button{color:#264ac0;font:600 12.5px/1.4 var(--mono)}
+.stamp button{white-space:normal;overflow-wrap:anywhere;border:0;background:var(--pale);padding:4px;border-radius:4px;text-align:left}
+.stamp button:hover{text-decoration:underline}
+.status{color:#97501b;background:#fff3df;font:600 11px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.status.removed{color:#ac3c24;background:#ffede7}
+.status.split{color:#0c7653;background:#e4f7ee}
+.empty{text-align:center;padding:35px 20px;color:var(--muted);font-size:14px}
+.pages{padding:15px 20px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.pages button{padding:6px 10px;font-size:13px}
+footer{font-size:12px;padding:18px 0 24px}
+footer .link{font-size:13px;font-weight:500}
+dialog{width:min(500px,94vw);color:inherit;border:0;border-radius:16px;box-shadow:0 20px 90px #0c153933;padding:24px}
+dialog::backdrop{background:#11162870}
+dialog p,li{font-size:14px;margin:10px 0}
+.dialogHeading{margin-bottom:15px}
+dialog h2{font-size:20px}
+dialog label:not(.inline){display:flex;flex:1;flex-direction:column;gap:6px;font-weight:600;margin-top:16px;font-size:13px;min-width:0}
+input,textarea,select{font-size:15px;font-weight:400;width:100%;min-width:0}
+textarea{resize:vertical;line-height:1.5}
+textarea#preview,textarea#pasteArea{font-family:var(--mono);font-size:13px;margin:6px 0}
+.inline{font-size:14px;margin:13px 0}
+ol{padding-left:20px}
+li{padding-left:4px}
+.error,.alert{color:#aa351e;overflow-wrap:anywhere}
+.alert{margin-bottom:12px;padding:12px;background:#ffe6df;border-radius:8px}
+.error:empty{margin:18px 0 0}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);border-radius:9px;background:#1e2431;color:white;padding:12px 18px;width:max-content;max-width:90vw;font-size:14px}
+@media(max-width:970px){
+  .wrap{width:95%}
+  .workspace{gap:13px}
+  .sectionTitle,.attach,.caption{padding-inline:15px}
+  .editRow{gap:8px;padding-inline:14px}
+  .line{padding-inline:14px;gap:7px}
+  .filters{padding-inline:14px}
+  .stamp,.stamp.new,.stamp button{font-size:12px}
+}
+@media(max-width:810px){
+  .workspace{display:flex;flex-direction:column}
+  .workspace>*,aside>*{width:100%}
+  aside{grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  .hero{margin-top:22px}
+  .mapBox{padding:17px 16px 13px}
+  .diagram{grid-template-columns:82px minmax(0,1fr)}
+  .mapFoot{flex-wrap:wrap;gap:5px}
+  #totals{display:none}
+  nav{gap:12px}
+  .hero p{font-size:14px}
+}
+@media(max-width:590px){
+  .wrap{width:94%}
+  nav{height:59px;gap:6px}
+  nav .brand{font-size:19px;gap:6px}
+  .brand svg{width:26px}
+  nav button{font-size:12px;padding:7px 9px}
+  nav .link{padding:6px}
+  nav .icon{display:none}
+  nav #guideBtn{font-size:0;gap:0}
+  nav #guideBtn .icon{display:block}
+  .hero{gap:14px;margin-bottom:15px}
+  .buttons{width:100%}
+  .buttons button{flex:1;padding-inline:8px;font-size:13px}
+  .mapHeading{flex-wrap:wrap;gap:8px}
+  .legend{width:100%;font-size:12px;gap:14px}
+  .diagram{grid-template-columns:67px minmax(0,1fr);margin-top:12px}
+  .labels div,.labels span{font-size:11px}
+  .labels{bottom:4px;height:118px}
+  .tick{font-size:10px}
+  .segment>span{font-size:10px}
+  .mapFoot{margin-top:13px;font-size:11px}
+  aside{grid-template-columns:1fr}
+  .attach{padding:14px}
+  .attach p{margin:5px 0 10px}
+  .line{grid-template-columns:20px minmax(0,1fr) minmax(0,1fr) 26px;gap:6px 9px;padding-block:12px}
+  .line input{grid-row:1;grid-column:1}
+  .feedback{grid-column:2/4;grid-row:1}
+  .line>.compact{grid-column:4;grid-row:1}
+  .stamp{grid-row:2;grid-column:2}
+  .stamp.new{grid-column:3}
+  .stamp:before{content:'V1';font-size:10px;color:var(--muted)}
+  .stamp.new:before{content:'V2'}
+  .headings{display:none}
+  .filters{gap:0;padding-inline:10px}
+  .filters button,.blue{font-size:12px}
+  #progress{display:none}
+  .sectionTitle{padding-block:11px}
+  .editRow{padding-block:10px}
+  h2{font-size:17px}
+  .caption{padding-block:11px}
+  dialog{padding:18px}
+}
+</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true"><defs>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v13M6 10l6 6 6-6M4 16v4h16v-4"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M3 18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7l-2-3H5a2 2 0 0 0-2 2zM3 10h18"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.5 0 1 1 3.5 2.4c-.7.3-1 .9-1 2M12 17h.01"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M4 3h13l4 4v13H3V3zM7 3v6h9V3M7 20v-7h10v7"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="m3 21 1-5L17 3l4 4L8 20zM14 6l4 4"/></symbol>
+<symbol id="cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8 8l13 12M8 16 21 4"/></symbol>
+<symbol id="map" viewBox="0 0 24 24"><path d="M3 6h5c6 0 3 12 10 12h3M3 18h5M15 6h6M18 3l3 3-3 3M18 15l3 3-3 3"/></symbol>
+<symbol id="paste" viewBox="0 0 24 24"><path d="M8 5H5v16h14V5h-3M9 12h6M9 16h4"/><rect x="8" y="3" width="8" height="4" rx="1.5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="film" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="m16 10 6-3v10l-6-3z"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H3V3h12v2"/></symbol>
+<symbol id="remove" viewBox="0 0 24 24"><path d="M4 6h16M10 10v7M14 10v7M6 6l1 15h10l1-15M9 6V3h6v3"/></symbol>
+</defs></svg>
+<header><nav class="wrap">
+  <div class="brand"><svg aria-hidden="true" width="36" height="34" viewBox="0 0 36 34"><path fill="#315bec" d="M1 4h18l-6 10H1zm0 16h10L5 30H1zm20 0h14v10H15zM29 4h6v10H23z"/><path stroke="#fb704d" stroke-width="3" d="m9 32 16-30"/></svg>RecutMap</div>
+  <div class="grow"></div><button data-icon="help" class="link" id="guideBtn">Guide</button>
+  <button data-icon="folder" class="link" id="openBtn">Open</button><button data-icon="save" id="saveBtn">Save project</button>
+  <input hidden id="openFile" type="file" accept=".json,application/json">
+</nav></header>
+<main class="wrap">
+  <section class="hero">
+    <div class="project"><div class="row"><h1 id="title"></h1><button class="compact" data-icon="edit" id="rename" aria-label="Edit title and duration" title="Edit title and duration"></button><span class="sample" id="sample">Example</span></div>
+    <p>Follow client notes from the original video to the new cut.</p></div>
+    <div class="buttons"><button id="newBtn" data-icon="plus">New project</button><button id="exportBtn" class="primary" data-icon="down">Export notes</button></div>
+  </section>
+  <p class="alert" id="alert" role="alert" hidden></p>
+  <section class="panel mapBox">
+    <div class="row mapHeading"><h2>Timeline map</h2><span id="diff"></span><div class="grow"></div>
+      <div class="legend"><span><i></i>Kept</span><span><i class="removed"></i>Cut</span><span><i class="added"></i>Inserted</span></div>
+    </div>
+    <div class="diagram">
+      <div class="labels"><div><b>Original</b><span id="v1"></span></div><div><b>New cut</b><span id="v2"></span></div></div>
+      <div class="plot" id="plot"></div>
+    </div>
+    <div class="mapFoot"><span id="inspect"></span><span class="grow"></span><span id="totals"></span></div>
+  </section>
+  <div class="workspace">
+    <aside>
+      <section class="panel">
+        <div class="sectionTitle"><h2>Edits</h2><span class="count" id="editCount"></span><div class="grow"></div><button id="editBtn" class="blue" data-icon="plus">Add edit</button></div>
+        <div id="edits"></div>
+        <p class="caption">Enter every edit using the original video’s timestamps.</p>
+      </section>
+      <section class="panel attach">
+        <div class="row"><h3>Check against video</h3><div class="grow"></div><button id="detach" hidden class="compact" aria-label="Detach video" data-icon="close"></button></div>
+        <p id="videoHelp">Link the new cut to jump to a note. Your video stays on this device.</p>
+        <video id="player" controls hidden playsinline preload="metadata"></video>
+        <button id="videoBtn" data-icon="film">Choose local video</button><input hidden type="file" id="videoFile" accept="video/*">
+      </section>
+    </aside>
+    <section class="panel reviews">
+      <div class="sectionTitle"><h2>Review notes</h2><span class="count" id="noteCount"></span><div class="grow"></div>
+        <button id="notesBtn" class="blue" data-icon="paste">Paste notes</button>
+      </div>
+      <div class="filters" id="filters"><button data-filter="all">All</button><button data-filter="open">Open</button><button data-filter="review">Needs review</button><button data-filter="done">Done</button><div class="grow"></div><span id="progress"></span></div>
+      <div class="line headings"><span></span><span>Feedback</span><span>Original</span><span>New cut</span><span></span></div>
+      <div id="notes"></div>
+      <div class="row pages" id="pages" hidden><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div>
+    </section>
+  </div>
+  <footer><span>RecutMap 1.0.0 &nbsp; · &nbsp; MIT License</span><button class="link" id="demoBtn">Load example</button></footer>
+</main>
+<dialog id="settings"><form id="settingsForm">
+  <div class="dialogHeading"><h2 id="settingsTitle">New project</h2><button type="button" data-icon="close" class="compact cancel" aria-label="Cancel"></button></div>
+  <label>Project name<input id="projectTitle" maxlength="100" required placeholder="Product film"></label>
+  <label>Original video length<input id="duration" required placeholder="01:30"></label>
+  <p>Use minutes:seconds, hours:minutes:seconds, or seconds. Fractions like 01:23.5 work too.</p>
+  <p id="replaceHint">Save the current project first if you want to keep it.</p>
+  <p class="error" role="alert"></p><button class="primary" id="settingsSave">Create project</button>
+</form></dialog>
+<dialog id="editDialog"><form id="editForm">
+  <div class="dialogHeading"><h2 id="editTitle">Add edit</h2><button type="button" data-icon="close" class="compact cancel" aria-label="Cancel"></button></div>
+  <p>Use the time in the original video, before any edits.</p>
+  <label>Edit type<select id="kind"><option value="cut">Cut footage</option><option value="insert">Insert footage</option></select></label>
+  <div class="pair"><label><span id="fromLabel">Cut from</span><input id="from" required placeholder="00:12"></label>
+  <label><span id="toLabel">Cut until</span><input id="to" required placeholder="00:20"></label></div>
+  <p id="boundHint"></p><p class="error" role="alert"></p>
+  <div class="row"><button id="deleteEdit" class="danger" type="button" data-icon="remove">Delete edit</button><div class="grow"></div><button class="primary">Apply edit</button></div>
+</form></dialog>
+<dialog id="pasteDialog"><form id="pasteForm">
+  <div class="dialogHeading"><h2>Paste feedback</h2><button type="button" data-icon="close" class="compact cancel" aria-label="Cancel"></button></div>
+  <p>Add one note per line with its original time. Lines without a valid timestamp stay in Needs review.</p>
+  <textarea id="pasteArea" aria-label="Feedback in original time" required rows="8" maxlength="250000" placeholder="00:28 Soften the transition&#10;00:49–00:55 Keep the logo visible&#10;Check the credits"></textarea>
+  <p id="pasteInfo"></p><p class="error" role="alert"></p>
+  <div class="row"><label class="inline"><input id="replace" type="checkbox">Replace all notes</label><div class="grow"></div><button class="primary">Add notes</button></div>
+</form></dialog>
+<dialog id="noteDialog"><form id="noteForm">
+  <div class="dialogHeading"><h2>Edit note</h2><button type="button" data-icon="close" class="compact cancel" aria-label="Cancel"></button></div>
+  <p>Leave both times blank for general feedback.</p>
+  <div class="pair"><label>Original start<input id="noteStart" placeholder="00:15"></label><label>End (optional)<input id="noteEnd" placeholder="00:18"></label></div>
+  <label>Feedback<textarea id="noteText" required maxlength="4000" rows="3"></textarea></label>
+  <p class="error" role="alert"></p><div class="row"><button type="button" id="deleteNote" data-icon="remove" class="danger">Delete note</button><div class="grow"></div><button class="primary">Save note</button></div>
+</form></dialog>
+<dialog id="exportDialog">
+  <div class="dialogHeading"><h2>Export notes</h2><button data-icon="close" class="compact cancel" aria-label="Close export"></button></div>
+  <label>Format<select id="format"><option value="txt">Updated feedback · TXT</option><option value="csv">Comparison spreadsheet · CSV</option><option value="srt">Review subtitles · SRT</option></select></label>
+  <label class="inline"><input type="checkbox" id="unfinished">Only unfinished notes</label>
+  <p id="exportInfo"></p>
+  <textarea readonly id="preview" rows="7" aria-label="Export preview"></textarea>
+  <p role="alert" class="error"></p>
+  <div class="row"><button id="copy" data-icon="copy">Copy</button><div class="grow"></div><button id="download" class="primary" data-icon="down">Download</button></div>
+</dialog>
+<dialog id="guide">
+  <div class="dialogHeading"><h2>How to use RecutMap</h2><button class="compact cancel" data-icon="close" aria-label="Close guide"></button></div>
+  <ol>
+    <li><strong>Start a project.</strong> Enter the length of the original video your client watched. Set times relative to 00:00.</li>
+    <li><strong>Paste notes.</strong> Put each timestamp first. Try “00:28 Soften this cut” or “00:49–00:55 Keep the logo visible”. Use the pencil to fix any untimed notes.</li>
+    <li><strong>Add each edit.</strong> To remove eight seconds starting at 00:12, cut from 00:12 until 00:20. The note at 00:28 moves to 00:20. All edits use the original clock.</li>
+    <li><strong>Review the result.</strong> Splits skip inserted footage. Trimmed notes lost part of a range. Removed, untimed and out-of-range notes need a decision. Link an optional local video to check new times.</li>
+    <li><strong>Export or save.</strong> Share updated notes, a comparison CSV or review subtitles. Save project keeps edits and checkmarks in JSON. Use Open to restore that file later.</li>
+  </ol>
+  <p>This tool tracks cuts and inserts at normal speed. It does not edit media. Reloading clears unsaved changes.</p>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module">
+// RecutMap uses integer milliseconds and half-open intervals [start, end).
+const FORMAT = 'recutmap/1';
+const MAX_MS = 24 * 60 * 60 * 1000;
+const MAX_PROJECT = 4 * 1024 * 1024;
+const MAX_NOTES = 1500;
+const MAX_EDITS = 200;
+
+function requireValue(condition, message) {
+  if (!condition) throw new Error(message);
+}
+const validTime = n => Number.isSafeInteger(n) && n >= 0 && n <= MAX_MS;
+const pad = n => String(n).padStart(2, '0');
+
+function parseTime(raw) {
+  const value = String(raw ?? '').trim();
+  const match = /^(?:(?:(\d{1,2}):)?(\d{1,4}):)?(\d{1,5})(?:[.,](\d{1,3}))?$/.exec(value);
+  const invalid = 'Invalid time “' + value.slice(0, 50) + '”. Use seconds, M:SS or H:MM:SS, with optional milliseconds.';
+  requireValue(match, invalid);
+  const [, hours, minutes, seconds, fraction = ''] = match;
+  if (hours !== undefined) requireValue(minutes.length === 2 && +minutes < 60, invalid);
+  if (minutes !== undefined) requireValue(seconds.length === 2 && +seconds < 60, invalid);
+  const ms = (((+(hours || 0) * 60) + +(minutes || 0)) * 60 + +seconds) * 1000 + +fraction.padEnd(3, '0');
+  requireValue(validTime(ms), 'Time must be between 0 and 24 hours.');
+  return ms;
+}
+
+function clock(ms, srt = false) {
+  requireValue(validTime(ms), 'Invalid millisecond count.');
+  const seconds = Math.floor(ms / 1000);
+  const hours = Math.floor(seconds / 3600);
+  const frac = String(ms % 1000).padStart(3, '0');
+  return (hours || srt ? pad(hours) + ':' : '') + pad(Math.floor(seconds / 60) % 60) +
+    ':' + pad(seconds % 60) + (srt ? ',' + frac : ms % 1000 ? '.' + frac.replace(/0+$/, '') : '');
+}
+
+function delta(ms) {
+  if (!ms) return '0s';
+  return (ms < 0 ? '−' : '+') + Math.abs(ms) / 1000 + 's';
+}
+
+// Only leading player timestamps are recognized. Preserve everything else.
+const stamp = String.raw`(?:\d{1,2}:)?\d{1,4}:\d{2}(?:[.,]\d{1,3})?`;
+const leading = new RegExp('^\\[?(' + stamp + ')\\]?(?=\\s|$|[-–—|])');
+const spanEnd = new RegExp('^\\s*(?:-->|[-–—]|to)\\s*\\[?(' + stamp + ')\\]?(?=\\s|$|[-–—|])', 'i');
+
+function parseNotes(input) {
+  requireValue(typeof input === 'string' && input.length <= 250000, 'Paste up to 250,000 characters.');
+  const notes = [];
+  for (const raw of input.split(/\r\n?|\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const loose = () => notes.push({ start: null, end: null, text: line, done: false });
+    const cleaned = line.replace(/^[-•*]\s+/, '');
+    const first = leading.exec(cleaned);
+    if (!first) { loose(); continue; }
+    let rest = cleaned.slice(first[0].length);
+    const last = spanEnd.exec(rest);
+    if (last) rest = rest.slice(last[0].length);
+    // Do not turn an unsupported range end into an unrelated point note.
+    if (!last && /^\s*(?:-->|[-–—]|to)\s*\[?\d+:\d/.test(rest)) { loose(); continue; }
+    const text = rest.replace(/^\s*(?:[-–—|]\s*)?/, '').trim();
+    try {
+      const start = parseTime(first[1]);
+      const end = last ? parseTime(last[1]) : null;
+      if (!text || (end !== null && end <= start)) { loose(); continue; }
+      notes.push({ start, end, text, done: false });
+    } catch { loose(); }
+  }
+  requireValue(notes.length <= MAX_NOTES, 'Use up to 1,500 notes per project.');
+  return notes;
+}
+
+function validateNote(n) {
+  requireValue(n && typeof n.text === 'string' && n.text.trim() && n.text.length <= 4000 &&
+    typeof n.done === 'boolean', 'Each note needs text of up to 4,000 characters and a completion status.');
+  requireValue((n.start === null || validTime(n.start)) &&
+    (n.end === null || (n.start !== null && validTime(n.end) && n.end > n.start)),
+    'Invalid note range. The end must follow the start.');
+  return { start: n.start, end: n.end, text: n.text.trim(), done: n.done };
+}
+
+function validateEdit(edit, duration) {
+  requireValue(edit && validTime(edit.at) && edit.at <= duration, 'An edit starts outside the original video.');
+  if (edit.type === 'cut') {
+    requireValue(validTime(edit.end) && edit.end > edit.at && edit.end <= duration,
+      'A cut must end after its start and within the original video.');
+    return { type: 'cut', at: edit.at, end: edit.end };
+  }
+  requireValue(edit.type === 'insert' && validTime(edit.length) && edit.length > 0,
+    'An insert needs a positive duration.');
+  return { type: 'insert', at: edit.at, length: edit.length };
+}
+
+function timeline(duration, edits) {
+  requireValue(validTime(duration) && duration > 0, 'Original duration must be greater than 0 and at most 24 hours.');
+  requireValue(Array.isArray(edits) && edits.length <= MAX_EDITS, 'Use up to 200 edits per project.');
+  const sorted = edits.map(e => validateEdit(e, duration)).sort((a, b) =>
+    a.at - b.at || Number(a.type === 'cut') - Number(b.type === 'cut'));
+  const blocks = [];
+  let old = 0, now = 0;
+  function keep(until) {
+    if (until === old) return;
+    const length = until - old;
+    blocks.push({ type: 'keep', a: old, b: until, x: now, y: now + length });
+    old = until;
+    now += length;
+  }
+  for (const e of sorted) {
+    requireValue(e.at >= old, e.type === 'insert' ?
+      'An insert sits inside a cut. Move it to either edge.' : 'Cuts overlap. Combine them or adjust their times.');
+    keep(e.at);
+    if (e.type === 'cut') {
+      blocks.push({ type: 'cut', a: old, b: e.end, x: now, y: now });
+      old = e.end;
+    } else {
+      blocks.push({ type: 'insert', a: old, b: old, x: now, y: now + e.length });
+      now += e.length;
+    }
+  }
+  keep(duration);
+  requireValue(now > 0 && now <= MAX_MS, 'The new cut must be longer than zero and no longer than 24 hours.');
+  return { duration, revised: now, edits: sorted, blocks };
+}
+
+function mapNote(note, map) {
+  const { start, end } = note;
+  const result = (status, parts = []) => ({ ...note, status, parts });
+  if (start === null) return result('Untimed');
+  if (start >= map.duration || (end !== null && end > map.duration)) return result('Outside');
+  const parts = [];
+  let total = 0;
+  for (const block of map.blocks) {
+    if (block.type !== 'keep' || block.b <= start) continue;
+    const shift = block.x - block.a;
+    if (end === null) {
+      if (start < block.a) break;
+      return result(shift ? 'Shifted' : 'Same', [{ start: start + shift, end: null }]);
+    }
+    if (block.a >= end) break;
+    const from = Math.max(block.a, start) + shift;
+    const to = Math.min(block.b, end) + shift;
+    total += to - from;
+    // A cut can bring the surviving pieces back together. An insert leaves a gap.
+    if (parts.at(-1)?.end === from) parts.at(-1).end = to;
+    else parts.push({ start: from, end: to });
+  }
+  if (!parts.length) return result('Removed');
+  const trimmed = total < end - start;
+  if (parts.length > 1) return result(trimmed ? 'Trimmed + split' : 'Split', parts);
+  if (trimmed) return result('Trimmed', parts);
+  return result(parts[0].start === start ? 'Same' : 'Shifted', parts);
+}
+
+function buildProject(raw) {
+  requireValue(raw?.format === FORMAT, 'Select a RecutMap v1 JSON project.');
+  requireValue(typeof raw.title === 'string' && raw.title.trim() && raw.title.length <= 100 &&
+    !/[\r\n]/.test(raw.title), 'Give the project a title of 1–100 characters.');
+  requireValue(Array.isArray(raw.notes) && raw.notes.length <= MAX_NOTES, 'Use up to 1,500 notes.');
+  const map = timeline(raw.duration, raw.edits);
+  const project = { format: FORMAT, title: raw.title.trim(), duration: raw.duration,
+    edits: map.edits, notes: raw.notes.map(validateNote) };
+  requireValue(new TextEncoder().encode(JSON.stringify(project)).length <= MAX_PROJECT,
+    'This project exceeds the 4 MiB limit.');
+  let segments = 0;
+  const rows = project.notes.map((n, index) => {
+    const row = mapNote(n, map);
+    segments += row.parts.length;
+    requireValue(segments <= 12000, 'This project has too many split ranges. Separate it into smaller sections.');
+    return { ...row, index };
+  });
+  return { project, map, rows };
+}
+
+function timeLabel(note) {
+  if (note.start === null) return '—';
+  return clock(note.start) + (note.end === null ? '' : '–' + clock(note.end));
+}
+
+function updatedText(rows) {
+  const linked = [], unlinked = [];
+  for (const row of rows) {
+    if (row.parts.length) {
+      for (const part of row.parts) linked.push({ ...part, text: row.text });
+    } else unlinked.push('[' + row.status + '] ' + (row.start === null ? '' : timeLabel(row) + ' · ') + row.text);
+  }
+  const lines = linked.sort((a, b) => a.start - b.start).map(item => timeLabel(item) + ' ' + item.text);
+  if (unlinked.length) lines.push(...(lines.length ? [''] : []), 'Review separately (original times)', ...unlinked);
+  return lines.join('\n');
+}
+
+function csvCell(value) {
+  let text = String(value);
+  if (/^[\s\uFEFF]*[=+@-]/.test(text)) text = "'" + text;
+  return '"' + text.replaceAll('"', '""') + '"';
+}
+function csv(rows) {
+  const records = [['Note', 'V1 start', 'V1 end', 'V2 start', 'V2 end', 'Mapping', 'Done', 'Feedback']];
+  const time = t => t == null ? '' : clock(t);
+  for (const row of rows) {
+    for (const part of row.parts.length ? row.parts : [null]) {
+      records.push([row.index + 1, time(row.start), time(row.end), time(part?.start), time(part?.end),
+        row.status, row.done ? 'Yes' : 'No', row.text]);
+    }
+  }
+  return records.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+}
+
+// Point notes last up to three seconds. Stop before fresh material.
+// Sweep shared boundaries so simultaneous notes become one readable subtitle.
+function subtitles(rows, map) {
+  const events = new Map();
+  function event(t, key, add) {
+    if (!events.has(t)) events.set(t, []);
+    events.get(t).push({ key, add });
+  }
+  for (const row of rows) {
+    for (const part of row.parts) {
+      const nextInsert = map.blocks.find(b => b.type === 'insert' && b.x > part.start);
+      const end = part.end ?? Math.min(part.start + 3000, nextInsert?.x ?? map.revised);
+      const clean = row.text.replace(/\s+/g, ' ').replaceAll('-->', '→')
+        .replaceAll('<', '‹').replaceAll('>', '›');
+      event(part.start, row.index, clean);
+      event(end, row.index, null);
+    }
+  }
+  const active = new Map(), cues = [];
+  let prev = 0, size = 0;
+  for (const at of [...events.keys()].sort((a, b) => a - b)) {
+    if (active.size) {
+      const text = [...active.values()].join('\n');
+      size += text.length;
+      requireValue(size <= 4000000, 'Too many overlapping subtitles. Export fewer notes at a time.');
+      cues.push((cues.length + 1) + '\n' + clock(prev, true) + ' --> ' + clock(at, true) + '\n' + text);
+    }
+    for (const { key, add } of events.get(at)) {
+      if (add === null) active.delete(key);
+      else active.set(key, add);
+    }
+    prev = at;
+  }
+  return cues.length ? cues.join('\n\n') + '\n' : '';
+}
+
+const example = {"format":"recutmap/1","title":"Studio reel","duration":90000,"edits":[{"type":"cut","at":12000,"end":20000},{"type":"insert","at":52000,"length":5000},{"type":"cut","at":70000,"end":76000}],"notes":[{"start":4000,"end":null,"text":"Bring the title up a little","done":true},{"start":16000,"end":null,"text":"Shorten the close-up","done":false},{"start":28000,"end":null,"text":"Soften the transition into the wide shot","done":false},{"start":49000,"end":55000,"text":"Keep the product name on screen","done":false},{"start":64000,"end":null,"text":"Match the sky to the previous shot","done":false},{"start":80000,"end":null,"text":"Hold the end card longer","done":false},{"start":null,"end":null,"text":"Check the logo throughout","done":false}]};
+
+const $ = id => document.getElementById(id);
+function element(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+function icon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const use = document.createElementNS(svg.namespaceURI, 'use');
+  svg.setAttribute('class', 'icon');
+  svg.setAttribute('aria-hidden', 'true');
+  use.setAttribute('href', '#' + name);
+  svg.append(use);
+  return svg;
+}
+function editButton(label, action) {
+  const button = element('button', 'compact');
+  button.title = label;
+  button.setAttribute('aria-label', label);
+  button.append(icon('edit'));
+  button.onclick = action;
+  return button;
+}
+let state = buildProject(example);
+let isDemo = true, dirty = false, newProject = false;
+let filter = 'all', page = 0, editIndex, noteIndex, videoURL, timer;
+const perPage = 16;
+function toast(text) {
+  clearTimeout(timer);
+  $('toast').textContent = text;
+  $('toast').hidden = false;
+  timer = setTimeout(() => { $('toast').hidden = true; }, 3200);
+}
+function fail(text = '') {
+  $('alert').hidden = !text;
+  $('alert').textContent = text;
+}
+function saveFile(value, ext, mime) {
+  const link = element('a');
+  const url = URL.createObjectURL(new Blob([value], { type: mime }));
+  const clean = state.project.title.replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').slice(0, 96);
+  link.href = url;
+  link.download = (clean || 'Review') + '.' + ext;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 15000);
+}
+function show(id) {
+  const dialog = $(id);
+  const error = dialog.querySelector('.error');
+  if (error) error.textContent = '';
+  dialog.showModal();
+}
+function submit(id, handler) {
+  $(id).onsubmit = event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    try {
+      handler();
+      form.closest('dialog').close();
+    } catch (e) { form.querySelector('.error').textContent = e.message; }
+  };
+}
+function replaceProject(raw, demo = false) {
+  const next = buildProject(raw);
+  detachVideo();
+  state = next;
+  filter = 'all';
+  page = 0;
+  dirty = false;
+  isDemo = demo;
+  render();
+}
+function change(patch) {
+  state = buildProject({ ...state.project, ...patch });
+  dirty = true;
+  isDemo = false;
+  render();
+}
+function confirmReplace() {
+  return !dirty || confirm('Replace this unsaved project? Save a JSON copy first if you need it later.');
+}
+function render() {
+  fail();
+  $('sample').hidden = !isDemo;
+  $('title').textContent = state.project.title;
+  $('title').title = state.project.title;
+  document.title = state.project.title + ' · RecutMap';
+  $('exportBtn').disabled = !state.rows.length;
+  drawMap();
+  renderEdits();
+  renderNotes();
+  videoSummary();
+}
+
+function drawMap() {
+  const { duration, revised, blocks } = state.map;
+  const plot = $('plot'), longest = Math.max(duration, revised);
+  const width = Math.max(200, plot.clientWidth);
+  const x = t => t / longest * width;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  function shape(parent, tag, attrs) {
+    const n = document.createElementNS(svg.namespaceURI, tag);
+    for (const [name, value] of Object.entries(attrs)) n.setAttribute(name, value);
+    parent.append(n);
+    return n;
+  }
+  plot.replaceChildren(svg);
+  svg.setAttribute('viewBox', '0 0 ' + width + ' 120');
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('aria-hidden', 'true');
+  const pattern = shape(shape(svg, 'defs', {}), 'pattern', {
+    id: 'slashes', width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(35)'
+  });
+  shape(pattern, 'rect', { width: 8, height: 8, fill: '#ff9a7c' });
+  shape(pattern, 'path', { d: 'M0 0V8', stroke: '#e75e3a', 'stroke-width': 6 });
+  $('v1').textContent = clock(duration);
+  $('v2').textContent = clock(revised);
+  $('diff').textContent = delta(revised - duration);
+  const removed = duration - blocks.filter(b => b.type === 'keep').reduce((sum, b) => sum + b.b - b.a, 0);
+  $('totals').textContent = removed / 1000 + 's cut · ' + (removed + revised - duration) / 1000 + 's inserted';
+  const hint = 'Select a section to see its original and revised times.';
+  $('inspect').textContent = hint;
+  const slices = Math.max(2, Math.min(10, Math.floor(width / (longest >= 3600000 ? 122 : 88)), longest));
+  for (let i = 0; i <= slices; i++) {
+    const t = Math.round(i * longest / slices);
+    const tick = element('span', 'tick' + (i === 0 ? ' first' : i === slices ? ' last' : ''), clock(t));
+    tick.style.left = (t / longest * 100) + '%';
+    plot.append(tick);
+    shape(svg, 'line', {x1:x(t), x2:x(t), y1:0, y2:120, stroke:'#e1e5ea','stroke-dasharray':'3 4'});
+  }
+  for (const y of [0, 84]) shape(svg, 'rect', {x:0, y, width, height:36, rx:5, fill:'#f1f3f5'});
+  for (const b of blocks) {
+    const cut = b.type === 'cut', insert = b.type === 'insert';
+    const a = x(b.a), end = x(b.b), c = x(b.x), d = x(b.y);
+    const path = 'M' + a + ' 36H' + end + 'L' + d + ' 84H' + c + 'Z';
+    shape(svg, 'path', { d: path, fill: cut ? '#ffe7dd' : insert ? '#d8f3e7' : '#e6edff',
+      stroke: '#fff', 'stroke-width': 1 });
+    const oldTime = clock(b.a) + '–' + clock(b.b);
+    const newTime = clock(b.x) + '–' + clock(b.y);
+    const description = cut ? 'Cut ' + oldTime + ' · ' + delta(b.a - b.b) :
+      insert ? 'Inserted at ' + clock(b.a) + ' → ' + newTime : 'Kept ' + oldTime + ' → ' + newTime;
+    const color = cut ? 'url(#slashes)' : insert ? '#24966e' : '#4265e5';
+    function band(left, right, y) {
+      if (right <= left) return;
+      const span = right - left, gap = Math.min(2, span * .12);
+      shape(svg, 'rect', {x:left + gap / 2, y, width:span - gap, height:36, rx:Math.min(5, span / 5), fill:color});
+      if (b.type === 'keep' && span > 36) {
+        for (const px of [left + 9, right - 10]) {
+          shape(svg, 'path', {d:'M' + px + ' ' + (y + 10) + 'v16',stroke:'#fff','stroke-opacity':.55,'stroke-width':1.4});
+        }
+      }
+      const btn = element('button', 'segment' + (y ? ' lower' : ''));
+      btn.style.left = left / width * 100 + '%';
+      btn.style.width = span / width * 100 + '%';
+      btn.title = description;
+      btn.setAttribute('aria-label', (y ? 'New cut. ' : 'Original. ') + description);
+      const message = cut ? delta(b.a - b.b) : insert ? delta(b.y - b.x) : '';
+      if (message && span > message.length * 7 + 6) btn.append(element('span', '', message));
+      btn.onclick = btn.onfocus = btn.onmouseenter = () => { $('inspect').textContent = description; };
+      btn.onmouseleave = () => { if (document.activeElement !== btn) $('inspect').textContent = hint; };
+      plot.append(btn);
+    }
+    band(a, end, 0);
+    band(c, d, 84);
+  }
+}
+
+function renderEdits() {
+  const list = $('edits');
+  const { edits } = state.project;
+  $('editCount').textContent = edits.length;
+  list.replaceChildren();
+  if (!edits.length) list.append(element('div', 'empty', 'Add a cut or insert to update the map.'));
+  edits.forEach((e, i) => {
+    const cut = e.type === 'cut';
+    const row = element('div', 'editRow');
+    const badge = element('span', 'badge ' + e.type);
+    badge.append(icon(cut ? 'cut' : 'plus'));
+    const info = element('div', 'editText');
+    info.append(element('b', '', cut ? 'Cut' : 'Insert'),
+      element('div', 'time', cut ? timeLabel({ start:e.at, end:e.end }) : 'At ' + clock(e.at)));
+    row.append(badge, info, element('span', 'shift ' + e.type, delta(cut ? e.at - e.end : e.length)),
+      editButton('Edit ' + e.type + ' at ' + clock(e.at), () => editDialog(i)));
+    list.append(row);
+  });
+}
+
+function needsReview(row) { return !['Same', 'Shifted'].includes(row.status); }
+function renderNotes() {
+  const { rows } = state;
+  const list = $('notes');
+  list.replaceChildren();
+  $('noteCount').textContent = rows.length;
+  $('progress').textContent = rows.filter(r => r.done).length + ' of ' + rows.length + ' done';
+  for (const btn of $('filters').querySelectorAll('button')) btn.setAttribute('aria-pressed', btn.dataset.filter === filter);
+  const shown = rows.filter(r => filter === 'all' || (filter === 'review' ? needsReview(r) :
+    filter === 'done' ? r.done : !r.done));
+  if (!shown.length) list.append(element('div', 'empty', rows.length ? 'No matching notes.' : 'Paste feedback to start mapping notes.'));
+  const pages = Math.ceil(shown.length / perPage);
+  page = Math.min(page, Math.max(0, pages - 1));
+  $('pages').hidden = pages < 2;
+  $('page').textContent = (page + 1) + ' / ' + pages;
+  $('prev').disabled = !page;
+  $('next').disabled = page + 1 >= pages;
+  for (const r of shown.slice(page * perPage, (page + 1) * perPage)) {
+    const row = element('div', 'line' + (r.done ? ' complete' : ''));
+    const toggle = element('input');
+    toggle.type = 'checkbox';
+    toggle.checked = r.done;
+    toggle.id = 'done-' + r.index;
+    toggle.setAttribute('aria-label', 'Mark note ' + (r.index + 1) + ' done');
+    toggle.onchange = () => {
+      const notes = state.project.notes.slice();
+      notes[r.index] = { ...notes[r.index], done: toggle.checked };
+      change({ notes });
+      ($(toggle.id) || $('notesBtn')).focus({ preventScroll:true });
+    };
+    const title = element('div', 'feedback', r.text);
+    const current = element('div', 'stamp new');
+    for (const part of r.parts) {
+      const time = element(videoURL ? 'button' : 'span', '', timeLabel(part));
+      if (videoURL) {
+        time.title = 'Seek linked video to ' + clock(part.start);
+        time.onclick = () => {
+          const player = $('player');
+          if (!Number.isFinite(player.duration) || part.start / 1000 >= player.duration) {
+            toast('Time unavailable in this video.');
+            return;
+          }
+          player.pause();
+          player.currentTime = part.start / 1000;
+          player.scrollIntoView({ block:'nearest' });
+        };
+      }
+      current.append(time);
+    }
+    if (needsReview(r)) {
+      const mod = r.status === 'Removed' ? 'removed' : r.status.includes('Split') ? 'split' : '';
+      current.append(element('span', 'status ' + mod, r.status));
+    }
+    row.append(toggle, title, element('span', 'stamp', timeLabel(r)), current,
+      editButton('Edit note ' + (r.index + 1), () => noteDialog(r.index)));
+    list.append(row);
+  }
+}
+
+function settings(create) {
+  newProject = create;
+  $('settingsTitle').textContent = create ? 'New project' : 'Project settings';
+  $('projectTitle').value = create ? '' : state.project.title;
+  $('duration').value = create ? '' : clock(state.project.duration);
+  $('replaceHint').hidden = !create || !dirty;
+  $('settingsSave').textContent = create ? 'Create project' : 'Save changes';
+  show('settings');
+  $('projectTitle').focus();
+}
+submit('settingsForm', () => {
+  const data = { title: $('projectTitle').value, duration: parseTime($('duration').value) };
+  if (newProject) replaceProject({ ...data, format:FORMAT, notes:[], edits:[] });
+  else change(data);
+});
+function editLabels() {
+  const cut = $('kind').value === 'cut';
+  $('fromLabel').textContent = cut ? 'Cut from' : 'Insert at';
+  $('toLabel').textContent = cut ? 'Cut until' : 'Duration';
+  $('to').placeholder = cut ? '00:20' : '5';
+  $('boundHint').textContent = cut ? 'The start is removed. The end is the first moment kept.' :
+    'The inserted footage plays before the original material at this time.';
+}
+function editDialog(i = -1) {
+  editIndex = i;
+  const e = state.project.edits[i];
+  $('editTitle').textContent = e ? 'Change edit' : 'Add edit';
+  $('kind').value = e?.type || 'cut';
+  $('deleteEdit').hidden = !e;
+  $('from').value = e ? clock(e.at) : '';
+  $('to').value = e ? clock(e.end ?? e.length) : '';
+  editLabels();
+  show('editDialog');
+}
+$('kind').onchange = () => { $('to').value = ''; editLabels(); };
+submit('editForm', () => {
+  const type = $('kind').value;
+  const next = { type, at:parseTime($('from').value),
+    [type === 'cut' ? 'end' : 'length']:parseTime($('to').value) };
+  const edits = state.project.edits.slice();
+  if (editIndex < 0) edits.push(next);
+  else edits[editIndex] = next;
+  change({ edits });
+});
+$('deleteEdit').onclick = () => {
+  try {
+    change({ edits:state.project.edits.filter((_, i) => i !== editIndex) });
+    $('editDialog').close();
+  } catch (e) { $('editDialog').querySelector('.error').textContent = e.message; }
+};
+
+function noteDialog(i) {
+  noteIndex = i;
+  const note = state.project.notes[i];
+  $('noteStart').value = note.start === null ? '' : clock(note.start);
+  $('noteEnd').value = note.end === null ? '' : clock(note.end);
+  $('noteText').value = note.text;
+  show('noteDialog');
+}
+submit('noteForm', () => {
+  const notes = state.project.notes.slice();
+  const time = id => $(id).value.trim() ? parseTime($(id).value) : null;
+  notes[noteIndex] = { ...notes[noteIndex], text:$('noteText').value, start:time('noteStart'), end:time('noteEnd') };
+  change({ notes });
+});
+$('deleteNote').onclick = () => {
+  change({ notes:state.project.notes.filter((_, i) => i !== noteIndex) });
+  $('noteDialog').close();
+};
+$('pasteArea').oninput = () => {
+  try {
+    const batch = parseNotes($('pasteArea').value);
+    const loose = batch.filter(note => note.start === null).length;
+    $('pasteInfo').textContent = batch.length + ' notes · ' + loose + ' without a timestamp';
+  } catch (err) { $('pasteInfo').textContent = err.message; }
+};
+submit('pasteForm', () => {
+  const batch = parseNotes($('pasteArea').value);
+  if (!batch.length) throw new Error('Paste at least one note.');
+  const notes = $('replace').checked ? batch : [...state.project.notes, ...batch];
+  change({ notes });
+  filter = 'all';
+  page = Math.floor((notes.length - batch.length) / perPage);
+  renderNotes();
+});
+
+function refreshExport() {
+  const type = $('format').value;
+  const rows = state.rows.filter(r => !$('unfinished').checked || !r.done);
+  const skipped = rows.filter(r => !r.parts.length).length;
+  const error = $('exportDialog').querySelector('.error');
+  error.textContent = '';
+  $('exportInfo').textContent = type === 'csv' ? 'One row per surviving section, with both times and completion status.' :
+    type === 'srt' ? 'Points display for up to 3 seconds. ' + skipped + ' notes without a revised time will be skipped.' :
+    'Revised times in order. Unmapped notes appear separately at the end.';
+  try {
+    $('preview').value = !rows.length ? '' : type === 'csv' ? csv(rows) :
+      type === 'srt' ? subtitles(rows, state.map) : updatedText(rows);
+    if (!$('preview').value) error.textContent = 'No matching notes to export.';
+  } catch (e) {
+    $('preview').value = '';
+    error.textContent = e.message;
+  }
+  $('copy').disabled = $('download').disabled = !$('preview').value;
+}
+$('format').onchange = $('unfinished').onchange = refreshExport;
+$('download').onclick = () => {
+  const type = $('format').value;
+  saveFile((type === 'csv' ? '\uFEFF' : '') + $('preview').value, type,
+    type === 'csv' ? 'text/csv;charset=utf-8' : 'text/plain;charset=utf-8');
+};
+$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('preview').value);
+    $('copy').textContent = 'Copied';
+    setTimeout(() => $('copy').replaceChildren(icon('copy'), 'Copy'), 1800);
+  } catch {
+    $('preview').select();
+    $('exportDialog').querySelector('.error').textContent = 'Use Ctrl+C or ⌘C to copy the selected text.';
+  }
+};
+$('saveBtn').onclick = () => {
+  saveFile(JSON.stringify(state.project), 'recut.json', 'application/json');
+  dirty = false;
+};
+$('openFile').onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file || !confirmReplace()) return;
+  try {
+    if (file.size > MAX_PROJECT) throw new Error('Choose a JSON project up to 4 MiB.');
+    replaceProject(JSON.parse(await file.text()));
+  } catch (error) { fail('Could not open project. ' + error.message); }
+};
+function detachVideo() {
+  if (!videoURL) return;
+  const player = $('player');
+  player.pause();
+  player.removeAttribute('src');
+  player.load();
+  URL.revokeObjectURL(videoURL);
+  videoURL = null;
+  player.hidden = $('detach').hidden = true;
+  $('videoBtn').textContent = 'Choose local video';
+  $('videoBtn').prepend(icon('film'));
+  $('videoHelp').textContent = 'Link the new cut to jump to a note. Your video stays on this device.';
+}
+function videoSummary() {
+  if (!videoURL) return;
+  const diff = Math.round($('player').duration * 1000) - state.map.revised;
+  $('videoHelp').textContent = Number.isFinite(diff) && Math.abs(diff) > 250 ?
+    'Video length differs by ' + delta(diff) + '. Check the edit times.' : 'Select any new timestamp to jump to that moment.';
+}
+$('videoFile').onchange = event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  detachVideo();
+  videoURL = URL.createObjectURL(file);
+  $('player').src = videoURL;
+  $('player').hidden = $('detach').hidden = false;
+  $('videoBtn').textContent = 'Replace video';
+  renderNotes();
+};
+$('player').onloadedmetadata = videoSummary;
+$('player').onerror = () => {
+  if (!videoURL) return;
+  detachVideo();
+  renderNotes();
+  toast('This browser could not play the file. Try an MP4 or WebM video.');
+};
+$('detach').onclick = () => { detachVideo(); renderNotes(); };
+$('videoBtn').onclick = () => $('videoFile').click();
+
+for (const b of document.querySelectorAll('[data-icon]')) b.prepend(icon(b.dataset.icon));
+for (const b of document.querySelectorAll('.cancel')) b.onclick = () => b.closest('dialog').close();
+for (const b of document.querySelectorAll('[data-filter]')) {
+  b.onclick = () => { filter = b.dataset.filter; page = 0; renderNotes(); };
+}
+$('prev').onclick = () => { page--; renderNotes(); };
+$('next').onclick = () => { page++; renderNotes(); };
+$('guideBtn').onclick = () => show('guide');
+$('openBtn').onclick = () => $('openFile').click();
+$('newBtn').onclick = () => settings(true);
+$('rename').onclick = () => settings(false);
+$('demoBtn').onclick = () => { if (confirmReplace()) replaceProject(example, true); };
+$('editBtn').onclick = () => editDialog();
+$('notesBtn').onclick = () => {
+  $('pasteArea').value = $('pasteInfo').textContent = '';
+  $('replace').checked = false;
+  $('replace').parentElement.hidden = !state.rows.length;
+  show('pasteDialog');
+  $('pasteArea').focus();
+};
+$('exportBtn').onclick = () => {
+  $('unfinished').checked = false;
+  show('exportDialog');
+  refreshExport();
+};
+new ResizeObserver(drawMap).observe($('plot'));
+render();
+
+</script>
+</body>
+</html>

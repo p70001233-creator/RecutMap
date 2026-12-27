@@ -1,0 +1,15 @@
+{
+  "name": "recutmap",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remap time-stamped review notes after cuts and inserts in a video.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "bin": { "recutmap": "./cli.mjs" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "check": "node scripts/build.mjs --check && node --test"
+  }
+}

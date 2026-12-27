@@ -1,0 +1,66 @@
+{
+  "format": "recutmap/1",
+  "title": "Studio reel",
+  "duration": 90000,
+  "edits": [
+    {
+      "type": "cut",
+      "at": 12000,
+      "end": 20000
+    },
+    {
+      "type": "insert",
+      "at": 52000,
+      "length": 5000
+    },
+    {
+      "type": "cut",
+      "at": 70000,
+      "end": 76000
+    }
+  ],
+  "notes": [
+    {
+      "start": 4000,
+      "end": null,
+      "text": "Bring the title up a little",
+      "done": true
+    },
+    {
+      "start": 16000,
+      "end": null,
+      "text": "Shorten the close-up",
+      "done": false
+    },
+    {
+      "start": 28000,
+      "end": null,
+      "text": "Soften the transition into the wide shot",
+      "done": false
+    },
+    {
+      "start": 49000,
+      "end": 55000,
+      "text": "Keep the product name on screen",
+      "done": false
+    },
+    {
+      "start": 64000,
+      "end": null,
+      "text": "Match the sky to the previous shot",
+      "done": false
+    },
+    {
+      "start": 80000,
+      "end": null,
+      "text": "Hold the end card longer",
+      "done": false
+    },
+    {
+      "start": null,
+      "end": null,
+      "text": "Check the logo throughout",
+      "done": false
+    }
+  ]
+}

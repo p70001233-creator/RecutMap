@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
+<title>RecutMap · Review notes</title>
+<style>/* STYLES */</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true"><defs>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v13M6 10l6 6 6-6M4 16v4h16v-4"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M3 18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7l-2-3H5a2 2 0 0 0-2 2zM3 10h18"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.5 0 1 1 3.5 2.4c-.7.3-1 .9-1 2M12 17h.01"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M4 3h13l4 4v13H3V3zM7 3v6h9V3M7 20v-7h10v7"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="m3 21 1-5L17 3l4 4L8 20zM14 6l4 4"/></symbol>
+<symbol id="cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8 8l13 12M8 16 21 4"/></symbol>
+<symbol id="map" viewBox="0 0 24 24"><path d="M3 6h5c6 0 3 12 10 12h3M3 18h5M15 6h6M18 3l3 3-3 3M18 15l3 3-3 3"/></symbol>
+<symbol id="paste" viewBox="0 0 24 24"><path d="M8 5H5v16h14V5h-3M9 12h6M9 16h4"/><rect x="8" y="3" width="8" height="4" rx="1.5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="film" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="m16 10 6-3v10l-6-3z"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H3V3h12v2"/></symbol>
+<symbol id="remove" viewBox="0 0 24 24"><path d="M4 6h16M10 10v7M14 10v7M6 6l1 15h10l1-15M9 6V3h6v3"/></symbol>
+</defs></svg>
+<header><nav class="wrap">
+  <div class="brand"><svg aria-hidden="true" width="36" height="34" viewBox="0 0 36 34"><path fill="#315bec" d="M1 4h18l-6 10H1zm0 16h10L5 30H1zm20 0h14v10H15zM29 4h6v10H23z"/><path stroke="#fb704d" stroke-width="3" d="m9 32 16-30"/></svg>RecutMap</div>
+  <div class="grow"></div><button data-icon="help" class="link" id="guideBtn">Guide</button>
+  <button data-icon="folder" class="link" id="openBtn">Open</button><button data-icon="save" id="saveBtn">Save project</button>
+  <input hidden id="openFile" type="file" accept=".json,application/json">
+</nav></header>
+<main class="wrap">
+  <section class="hero">
+    <div class="project"><div class="row"><h1 id="title"></h1><button class="compact" data-icon="edit" id="rename" aria-label="Edit title and duration" title="Edit title and duration"></button><span class="sample" id="sample">Example</span></div>
+    <p>Follow client notes from the original video to the new cut.</p></div>
+    <div class="buttons"><button id="newBtn" data-icon="plus">New project</button><button id="exportBtn" class="primary" data-icon="down">Export notes</button></div>
+  </section>
+  <p class="alert" id="alert" role="alert" hidden></p>
+  <section class="panel mapBox">
+    <div class="row mapHeading"><h2>Timeline map</h2><span id="diff"></span><div class="grow"></div>
+      <div class="legend"><span><i></i>Kept</span><span><i class="removed"></i>Cut</span><span><i class="added"></i>Inserted</span></div>
+    </div>
+    <div class="diagram">
+      <div class="labels"><div><b>Original</b><span id="v1"></span></div><div><b>New cut</b><span id="v2"></span></div></div>
+      <div class="plot" id="plot"></div>
+    </div>
+    <div class="mapFoot"><span id="inspect"></span><span class="grow"></span><span id="totals"></span></div>
+  </section>
+  <div class="workspace">
+    <aside>
+      <section class="panel">
+        <div class="sectionTitle"><h2>Edits</h2><span class="count" id="editCount"></span><div class="grow"></div><button id="editBtn" class="blue" data-icon="plus">Add edit</button></div>
+        <div id="edits"></div>
+        <p class="caption">Enter every edit using the original video’s timestamps.</p>
+      </section>
+      <section class="panel attach">
+        <div class="row"><h3>Check against video</h3><div class="grow"></div><button id="detach" hidden class="compact" aria-label="Detach video" data-icon="close"></button></div>
+        <p id="videoHelp">Link the new cut to jump to a note. Your video stays on this device.</p>
+        <video id="player" controls hidden playsinline preload="metadata"></video>
+        <button id="videoBtn" data-icon="film">Choose local video</button><input hidden type="file" id="videoFile" accept="video/*">
+      </section>
+    </aside>
+    <section class="panel reviews">
+      <div class="sectionTitle"><h2>Review notes</h2><span class="count" id="noteCount"></span><div class="grow"></div>
+        <button id="notesBtn" class="blue" data-icon="paste">Paste notes</button>
+      </div>
+      <div class="filters" id="filters"><button data-filter="all">All</button><button data-filter="open">Open</button><button data-filter="review">Needs review</button><button data-filter="done">Done</button><div class="grow"></div><span id="progress"></span></div>
+      <div class="line headings"><span></span><span>Feedback</span><span>Original</span><span>New cut</span><span></span></div>
+      <div id="notes"></div>
+      <div class="row pages" id="pages" hidden><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div>
+    </section>
+  </div>
+  <footer><span>RecutMap 1.0.0 &nbsp; · &nbsp; MIT License</span><button class="link" id="demoBtn">Load example</button></footer>
+</main>
+<dialog id="settings"><form id="settingsForm">
+  <div class="dialogHeading"><h2 id="settingsTitle">New project</h2><button type="button" data-icon="close" class="compact cancel" aria-label="Cancel"></button></div>
+  <label>Project name<input id="projectTitle" maxlength="100" required placeholder="Product film"></label>
+  <label>Original video length<input id="duration" required placeholder="01:30"></label>
+  <p>Use minutes:seconds, hours:minutes:seconds, or seconds. Fractions like 01:23.5 work too.</p>
+  <p id="replaceHint">Save the current project first if you want to keep it.</p>
+  <p class="error" role="alert"></p><button class="primary" id="settingsSave">Create project</button>
+</form></dialog>
+<dialog id="editDialog"><form id="editForm">
+  <div class="dialogHeading"><h2 id="editTitle">Add edit</h2><button type="button" data-icon="close" class="compact cancel" aria-label="Cancel"></button></div>
+  <p>Use the time in the original video, before any edits.</p>
+  <label>Edit type<select id="kind"><option value="cut">Cut footage</option><option value="insert">Insert footage</option></select></label>
+  <div class="pair"><label><span id="fromLabel">Cut from</span><input id="from" required placeholder="00:12"></label>
+  <label><span id="toLabel">Cut until</span><input id="to" required placeholder="00:20"></label></div>
+  <p id="boundHint"></p><p class="error" role="alert"></p>
+  <div class="row"><button id="deleteEdit" class="danger" type="button" data-icon="remove">Delete edit</button><div class="grow"></div><button class="primary">Apply edit</button></div>
+</form></dialog>
+<dialog id="pasteDialog"><form id="pasteForm">
+  <div class="dialogHeading"><h2>Paste feedback</h2><button type="button" data-icon="close" class="compact cancel" aria-label="Cancel"></button></div>
+  <p>Add one note per line with its original time. Lines without a valid timestamp stay in Needs review.</p>
+  <textarea id="pasteArea" aria-label="Feedback in original time" required rows="8" maxlength="250000" placeholder="00:28 Soften the transition&#10;00:49–00:55 Keep the logo visible&#10;Check the credits"></textarea>
+  <p id="pasteInfo"></p><p class="error" role="alert"></p>
+  <div class="row"><label class="inline"><input id="replace" type="checkbox">Replace all notes</label><div class="grow"></div><button class="primary">Add notes</button></div>
+</form></dialog>
+<dialog id="noteDialog"><form id="noteForm">
+  <div class="dialogHeading"><h2>Edit note</h2><button type="button" data-icon="close" class="compact cancel" aria-label="Cancel"></button></div>
+  <p>Leave both times blank for general feedback.</p>
+  <div class="pair"><label>Original start<input id="noteStart" placeholder="00:15"></label><label>End (optional)<input id="noteEnd" placeholder="00:18"></label></div>
+  <label>Feedback<textarea id="noteText" required maxlength="4000" rows="3"></textarea></label>
+  <p class="error" role="alert"></p><div class="row"><button type="button" id="deleteNote" data-icon="remove" class="danger">Delete note</button><div class="grow"></div><button class="primary">Save note</button></div>
+</form></dialog>
+<dialog id="exportDialog">
+  <div class="dialogHeading"><h2>Export notes</h2><button data-icon="close" class="compact cancel" aria-label="Close export"></button></div>
+  <label>Format<select id="format"><option value="txt">Updated feedback · TXT</option><option value="csv">Comparison spreadsheet · CSV</option><option value="srt">Review subtitles · SRT</option></select></label>
+  <label class="inline"><input type="checkbox" id="unfinished">Only unfinished notes</label>
+  <p id="exportInfo"></p>
+  <textarea readonly id="preview" rows="7" aria-label="Export preview"></textarea>
+  <p role="alert" class="error"></p>
+  <div class="row"><button id="copy" data-icon="copy">Copy</button><div class="grow"></div><button id="download" class="primary" data-icon="down">Download</button></div>
+</dialog>
+<dialog id="guide">
+  <div class="dialogHeading"><h2>How to use RecutMap</h2><button class="compact cancel" data-icon="close" aria-label="Close guide"></button></div>
+  <ol>
+    <li><strong>Start a project.</strong> Enter the length of the original video your client watched. Set times relative to 00:00.</li>
+    <li><strong>Paste notes.</strong> Put each timestamp first. Try “00:28 Soften this cut” or “00:49–00:55 Keep the logo visible”. Use the pencil to fix any untimed notes.</li>
+    <li><strong>Add each edit.</strong> To remove eight seconds starting at 00:12, cut from 00:12 until 00:20. The note at 00:28 moves to 00:20. All edits use the original clock.</li>
+    <li><strong>Review the result.</strong> Splits skip inserted footage. Trimmed notes lost part of a range. Removed, untimed and out-of-range notes need a decision. Link an optional local video to check new times.</li>
+    <li><strong>Export or save.</strong> Share updated notes, a comparison CSV or review subtitles. Save project keeps edits and checkmarks in JSON. Use Open to restore that file later.</li>
+  </ol>
+  <p>This tool tracks cuts and inserts at normal speed. It does not edit media. Reloading clears unsaved changes.</p>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module">
+/* CORE */
+const example = /* EXAMPLE */;
+/* APP */
+</script>
+</body>
+</html>
